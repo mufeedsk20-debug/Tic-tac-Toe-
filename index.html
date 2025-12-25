@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tic Tac Toe</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+  --bg:#0f2e3a;
+  --grid:#ffffff;
+  --x:#9fe0e6;
+  --o:#ff4b2b;
+}
+
+*{box-sizing:border-box;font-family:Poppins,sans-serif}
+
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(180deg,#123844,#0b1f28);
+  color:white;
+}
+
+/* HOME */
+#home{text-align:center}
+.btn{
+  padding:14px 40px;
+  font-size:1.2rem;
+  border:2px solid white;
+  background:transparent;
+  color:white;
+  border-radius:40px;
+  cursor:pointer;
+  transition:0.3s;
+}
+.btn:active{transform:scale(0.9)}
+.btn:hover{background:white;color:#0f2e3a}
+
+/* GAME */
+#game{
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  gap:18px;
+}
+.board{
+  width:min(90vw,320px);
+  aspect-ratio:1;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+}
+.cell{
+  background:rgba(255,255,255,0.06);
+  border-radius:16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:3.2rem;
+  font-weight:bold;
+  cursor:pointer;
+}
+.cell.x{color:var(--x)}
+.cell.o{color:var(--o)}
+.status{font-size:1.1rem}
+</style>
+</head>
+
+<body>
+
+<div id="home">
+  <h1>Tic Tac Toe</h1>
+  <button class="btn" onclick="startGame()">Start Game</button>
+</div>
+
+<div id="game">
+  <div class="status" id="status">Your Turn</div>
+  <div class="board" id="board"></div>
+  <button class="btn" onclick="resetGame()">Restart</button>
+</div>
+
+<script>
+let board, cells, gameOver;
+
+function startGame(){
+  document.getElementById("home").style.display="none";
+  document.getElementById("game").style.display="flex";
+  resetGame();
+}
+
+function resetGame(){
+  board = Array(9).fill("");
+  cells = [];
+  gameOver = false;
+  document.getElementById("status").innerText="Your Turn";
+  const b = document.getElementById("board");
+  b.innerHTML="";
+
+  for(let i=0;i<9;i++){
+    const c=document.createElement("div");
+    c.className="cell";
+    c.onclick=()=>playerMove(i);
+    b.appendChild(c);
+    cells.push(c);
+  }
+}
+
+function playerMove(i){
+  if(board[i] || gameOver) return;
+
+  board[i]="X";
+  cells[i].innerText="X";
+  cells[i].classList.add("x");
+
+  if(checkWin("X")) return endGame("You Win 🎉");
+  if(board.every(c=>c)) return endGame("Draw 😐");
+
+  document.getElementById("status").innerText="Computer Turn";
+  setTimeout(computerMove,400);
+}
+
+function computerMove(){
+  if(gameOver) return;
+
+  let move = findBestMove();
+  if(move === -1) return;
+
+  board[move]="O";
+  cells[move].innerText="O";
+  cells[move].classList.add("o");
+
+  if(checkWin("O")) return endGame("Computer Wins 🤖");
+  if(board.every(c=>c)) return endGame("Draw 😐");
+
+  document.getElementById("status").innerText="Your Turn";
+}
+
+/* ONLY ONE MOVE LOGIC */
+function findBestMove(){
+  // win
+  for(let i=0;i<9;i++){
+    if(board[i]===""){
+      board[i]="O";
+      if(checkWin("O")){ board[i]=""; return i; }
+      board[i]="";
+    }
+  }
+  // block
+  for(let i=0;i<9;i++){
+    if(board[i]===""){
+      board[i]="X";
+      if(checkWin("X")){ board[i]=""; return i; }
+      board[i]="";
+    }
+  }
+  // random
+  let empty = board.map((v,i)=>v===""?i:null).filter(v=>v!==null);
+  return empty.length ? empty[Math.floor(Math.random()*empty.length)] : -1;
+}
+
+function checkWin(p){
+  const w=[
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+  return w.some(c=>c.every(i=>board[i]===p));
+}
+
+function endGame(msg){
+  document.getElementById("status").innerText=msg;
+  gameOver=true;
+}
+</script>
+
+</body>
+</html>
